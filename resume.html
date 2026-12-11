@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resume Details | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a class="logo" href="get-started.html">
+            SmartResume
+        </a>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+        </nav>
+
+    </header>
+
+    <main class="form-container">
+
+        <div class="page-heading">
+
+            <span class="eyebrow">STEP 1</span>
+
+            <h1>Enter Your Resume Details</h1>
+
+            <p>
+                Provide your information and skills for analysis.
+            </p>
+
+        </div>
+
+        <section class="form-card">
+
+            <form id="resumeForm">
+
+                <label for="fullName">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="fullName"
+                    name="name"
+                    placeholder="Enter your name"
+                    autocomplete="name"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="resumeEmail">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="resumeEmail"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="education">
+                    Education
+                </label>
+
+                <input
+                    type="text"
+                    id="education"
+                    name="education"
+                    placeholder="Example: BE Computer Science"
+                    maxlength="300"
+                >
+
+                <label for="experience">
+                    Experience
+                </label>
+
+                <textarea
+                    id="experience"
+                    name="experience"
+                    rows="5"
+                    maxlength="5000"
+                    placeholder="Describe your experience, projects or internships"
+                ></textarea>
+
+                <label for="resumeSkills">
+                    Your Skills
+                </label>
+
+                <textarea
+                    id="resumeSkills"
+                    name="skills"
+                    rows="5"
+                    maxlength="2000"
+                    placeholder="Example: Java, HTML, CSS, MySQL"
+                    required
+                ></textarea>
+
+                <p class="input-help">
+                    Separate each skill using a comma.
+                </p>
+
+                <button
+                    type="submit"
+                    class="primary-button full-button"
+                    id="resumeSubmitButton"
+                >
+                    Save Resume Details & Continue
+                </button>
+
+                <p
+                    id="resumeMessage"
+                    class="form-message"
+                    aria-live="polite"
+                    role="status"
+                ></p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

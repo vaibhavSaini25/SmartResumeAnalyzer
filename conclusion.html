@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Match Results | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+
+    <style>
+        .results-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            border: 10px solid #bcebd3;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 25px auto;
+            background: #f8fafc;
+        }
+
+        .score-circle strong {
+            font-size: 35px;
+            color: #2563eb;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .skill-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        .skill-card h2 {
+            margin-bottom: 15px;
+        }
+
+        .skill-list {
+            padding-left: 22px;
+        }
+
+        .skill-list li {
+            padding: 7px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .job-summary {
+            text-align: left;
+        }
+
+        .job-summary p {
+            margin: 12px 0;
+        }
+
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .small-note {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin: 20px 0;
+        }
+
+        @media(max-width: 650px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-container {
+                padding: 12px;
+            }
+
+            .result-card,
+            .skill-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a class="logo" href="get-started.html">
+            SmartResume
+        </a>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="get-started.html">Home</a>
+        </nav>
+
+    </header>
+
+    <main class="results-container">
+
+        <div class="page-heading">
+
+            <span class="eyebrow">STEP 3</span>
+
+            <h1>Resume Analysis Complete</h1>
+
+            <p>
+                Here is the result of your resume and job comparison.
+            </p>
+
+        </div>
+
+        <section class="result-card">
+
+            <p class="muted">Your Resume Match</p>
+
+            <div class="score-circle" id="scoreCircle">
+
+                <strong id="matchPercentage">--%</strong>
+
+            </div>
+
+            <h2 id="resultTitle">
+                Match Results
+            </h2>
+
+            <p id="resultSummary">
+                Your analysis result will appear here.
+            </p>
+
+        </section>
+
+        <section class="result-grid">
+
+            <div class="skill-card">
+
+                <h2>Matched Skills</h2>
+
+                <ul id="matchedSkills" class="skill-list">
+                    <li>Loading...</li>
+                </ul>
+
+            </div>
+
+            <div class="skill-card">
+
+                <h2>Missing Skills</h2>
+
+                <ul id="missingSkills" class="skill-list">
+                    <li>Loading...</li>
+                </ul>
+
+            </div>
+
+        </section>
+
+        <section class="result-card job-summary">
+
+            <h2>Analysis Summary</h2>
+
+            <p>
+                <strong>Candidate:</strong>
+                <span id="resultName">-</span>
+            </p>
+
+            <p>
+                <strong>Job Title:</strong>
+                <span id="resultJob">-</span>
+            </p>
+
+            <p>
+                <strong>Company:</strong>
+                <span id="resultCompany">-</span>
+            </p>
+
+        </section>
+
+        <div class="result-actions">
+
+            <a href="resume.html" class="secondary-button">
+                Analyze Another Job
+            </a>
+
+            <a href="job-requirements.html" class="secondary-button">
+                Change Job Requirements
+            </a>
+
+            <a href="dashboard.html" class="primary-button">
+                Go to Dashboard
+            </a>
+
+            <a href="get-started.html" class="secondary-button">
+                Back to Home
+            </a>
+
+        </div>
+
+        <p class="small-note">
+            This score compares listed skills only. It is not a hiring decision
+            or a guarantee of job suitability.
+        </p>
+
+    </main>
+
+</body>
+</html>

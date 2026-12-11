@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Job Recommendations | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .recommendations-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .recommendations-header {
+            margin-bottom: 30px;
+        }
+
+        .recommendations-header h1 {
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+
+        .recommendations-header p {
+            color: #64748b;
+        }
+
+        .recommendation-message {
+            padding: 16px;
+            background: white;
+            border-radius: 10px;
+            color: #475569;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .recommendation-card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease;
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .recommendation-card h3 {
+            color: #2563eb;
+            margin-bottom: 8px;
+            font-size: 21px;
+        }
+
+        .company-name {
+            color: #64748b;
+            margin-bottom: 16px;
+        }
+
+        .match-percentage {
+            font-size: 25px;
+            font-weight: bold;
+            color: #16a34a;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .skills {
+            line-height: 1.8;
+            margin-bottom: 12px;
+            color: #475569;
+        }
+
+        .recommendation-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .recommendation-actions button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .recommendation-actions button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-button:hover {
+            text-decoration: underline;
+        }
+
+        .recommendation-count {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .recommendations-container {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .recommendation-card {
+                padding: 18px;
+            }
+
+            .recommendation-card h3 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="recommendations-container">
+
+        <a href="dashboard.html" class="back-button">
+            ← Back to Dashboard
+        </a>
+
+        <header class="recommendations-header">
+            <h1>Top Job Recommendations</h1>
+            <p>Discover jobs recommended according to your resume skills.</p>
+        </header>
+
+        <div id="recommendationMessage" class="recommendation-message">
+            Finding the best jobs for you...
+        </div>
+
+        <p id="recommendationCount" class="recommendation-count"></p>
+
+        <section id="recommendationsList"></section>
+
+    </main>
+
+    <script>
+        "use strict";
+
+        const API_BASE = "http://localhost:8080";
+
+        const token = sessionStorage.getItem("sessionToken");
+
+        const recommendationsList =
+            document.getElementById("recommendationsList");
+
+        const recommendationMessage =
+            document.getElementById("recommendationMessage");
+
+        const recommendationCount =
+            document.getElementById("recommendationCount");
+
+
+        // Load resume details from the backend.
+        async function loadResumeDetails() {
+
+            const response = await fetch(
+                `${API_BASE}/api/resume-details`,
+                {
+                    method: "GET",
+                    headers: {
+                        "X-Session-Token": token
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Could not load your resume details."
+                );
+            }
+
+            return data;
+        }
+
+
+        // Convert skills into an array.
+        function getSkills(value) {
+
+            if (Array.isArray(value)) {
+                return value
+                    .map(skill => String(skill).trim().toLowerCase())
+                    .filter(Boolean);
+            }
+
+            if (typeof value !== "string") {
+                return [];
+            }
+
+            return value
+                .split(/[,;]+/)
+                .map(skill => skill.trim().toLowerCase())
+                .filter(Boolean);
+        }
+
+
+        // Calculate matching percentage.
+        function calculateMatch(userSkills, requiredSkills) {
+
+            if (requiredSkills.length === 0) {
+                return 0;
+            }
+
+            const matchedSkills = requiredSkills.filter(skill =>
+                userSkills.includes(skill)
+            );
+
+            return Math.round(
+                (matchedSkills.length / requiredSkills.length) * 100
+            );
+        }
+
+
+        // Format skill names.
+        function formatSkill(skill) {
+
+            return skill
+                .split(" ")
+                .map(word =>
+                    word.charAt(0).toUpperCase() + word.slice(1)
+                )
+                .join(" ");
+        }
+
+
+        // Create recommendation card.
+        function createRecommendationCard(job, score, matchedSkills) {
+
+            const card = document.createElement("article");
+            card.className = "recommendation-card";
+
+            const title = document.createElement("h3");
+            title.textContent = job.jobTitle || "Untitled Job";
+
+            const company = document.createElement("p");
+            company.className = "company-name";
+            company.textContent =
+                job.companyName || "Company not specified";
+
+            const percentage = document.createElement("div");
+            percentage.className = "match-percentage";
+            percentage.textContent = score + "% Match";
+
+            const progress = document.createElement("div");
+            progress.className = "progress-bar";
+
+            const fill = document.createElement("div");
+            fill.className = "progress-fill";
+            fill.style.width = score + "%";
+
+            progress.appendChild(fill);
+
+            const skills = document.createElement("p");
+            skills.className = "skills";
+
+            const formattedSkills = matchedSkills.map(formatSkill);
+
+            skills.textContent =
+                "Matched Skills: " +
+                (formattedSkills.length
+                    ? formattedSkills.join(", ")
+                    : "No matching skills found");
+
+            const actions = document.createElement("div");
+            actions.className = "recommendation-actions";
+
+            const analyzeButton = document.createElement("button");
+            analyzeButton.type = "button";
+            analyzeButton.textContent = "Analyze Job";
+
+            analyzeButton.addEventListener("click", () => {
+
+                sessionStorage.setItem(
+                    "selectedSavedJob",
+                    JSON.stringify({
+                        jobId: job.jobId,
+                        title: job.jobTitle,
+                        company: job.companyName,
+                        requiredSkills: job.requiredSkills
+                    })
+                );
+
+                window.location.href = "job-requirements.html";
+            });
+
+            actions.appendChild(analyzeButton);
+
+            card.append(
+                title,
+                company,
+                percentage,
+                progress,
+                skills,
+                actions
+            );
+
+            return card;
+        }
+
+
+        // Load job recommendations.
+        async function loadRecommendations() {
+
+            if (!token) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            try {
+
+                recommendationMessage.textContent =
+                    "Loading your resume and available jobs...";
+
+                const resume = await loadResumeDetails();
+
+                if (!resume || !resume.skills) {
+
+                    recommendationMessage.textContent =
+                        "Please submit your resume with skills before viewing job recommendations.";
+
+                    recommendationCount.textContent = "";
+                    return;
+                }
+
+                const userSkills = getSkills(resume.skills);
+
+                if (userSkills.length === 0) {
+
+                    recommendationMessage.textContent =
+                        "No skills were found in your resume. Please update your resume.";
+
+                    return;
+                }
+
+                const response = await fetch(
+                    `${API_BASE}/api/jobs`,
+                    {
+                        method: "GET",
+                        headers: {
+                            "X-Session-Token": token
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "Could not load available jobs."
+                    );
+                }
+
+                if (!Array.isArray(data) || data.length === 0) {
+
+                    recommendationMessage.textContent =
+                        "No jobs are currently available.";
+
+                    recommendationCount.textContent = "";
+                    return;
+                }
+
+                const recommendations = data.map(job => {
+
+                    const requiredSkills =
+                        getSkills(job.requiredSkills);
+
+                    const matchedSkills = requiredSkills.filter(skill =>
+                        userSkills.includes(skill)
+                    );
+
+                    return {
+                        job,
+                        score: calculateMatch(
+                            userSkills,
+                            requiredSkills
+                        ),
+                        matchedSkills
+                    };
+
+                });
+
+                recommendations.sort(
+                    (a, b) => b.score - a.score
+                );
+
+                recommendationsList.innerHTML = "";
+
+                recommendations.forEach(item => {
+
+                    recommendationsList.appendChild(
+                        createRecommendationCard(
+                            item.job,
+                            item.score,
+                            item.matchedSkills
+                        )
+                    );
+
+                });
+
+                recommendationCount.textContent =
+                    `Showing ${recommendations.length} available jobs.`;
+
+                recommendationMessage.textContent =
+                    `Found ${recommendations.length} job recommendations based on your resume skills.`;
+
+            } catch (error) {
+
+                console.error("Recommendation error:", error);
+
+                recommendationMessage.textContent =
+                    error.message ||
+                    "Something went wrong while loading recommendations.";
+
+                recommendationCount.textContent = "";
+            }
+        }
+
+
+        // Start loading recommendations.
+        loadRecommendations();
+
+    </script>
+
+</body>
+
+</html>

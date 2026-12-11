@@ -1,0 +1,8 @@
+{
+    "java.project.sourcePaths": [
+        "java-backend"
+    ],
+    "java.project.referencedLibraries": [
+        "java-backend\\lib\\mysql-connector-j-26.10.0.jar"
+    ]
+}

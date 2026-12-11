@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Job Requirements | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a class="logo" href="get-started.html">
+            SmartResume
+        </a>
+
+        <nav>
+            <a href="resume.html">Back to Resume</a>
+            <a href="dashboard.html">Dashboard</a>
+        </nav>
+
+    </header>
+
+    <main class="form-container">
+
+        <div class="page-heading">
+
+            <span class="eyebrow">STEP 2</span>
+
+            <h1>Job Requirements</h1>
+
+            <p>
+                Enter the job details and skills required by the employer.
+            </p>
+
+        </div>
+
+        <section class="form-card">
+
+            <form id="jobForm">
+
+                <label for="jobTitle">
+                    Job Title
+                </label>
+
+                <input
+                    type="text"
+                    id="jobTitle"
+                    name="jobTitle"
+                    placeholder="Example: Java Developer"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="companyName">
+                    Company Name
+                </label>
+
+                <input
+                    type="text"
+                    id="companyName"
+                    name="companyName"
+                    placeholder="Enter company name"
+                    maxlength="150"
+                >
+
+                <label for="requiredSkills">
+                    Required Skills
+                </label>
+
+                <textarea
+                    id="requiredSkills"
+                    name="requiredSkills"
+                    rows="5"
+                    maxlength="2000"
+                    placeholder="Example: Java, HTML, Python, MySQL"
+                    required
+                ></textarea>
+
+                <p class="input-help">
+                    Separate each required skill using a comma.
+                </p>
+
+                <button
+                    type="submit"
+                    class="primary-button full-button"
+                >
+                    Analyze Resume
+                </button>
+
+                <p
+                    id="jobMessage"
+                    class="form-message"
+                    aria-live="polite"
+                    role="status"
+                ></p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

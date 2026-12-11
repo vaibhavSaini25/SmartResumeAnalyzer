@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .profile-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .profile-container h1 {
+            margin-top: 25px;
+            margin-bottom: 8px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-avatar {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .profile-card label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: 600;
+        }
+
+        .profile-card input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .profile-card input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .profile-card button {
+            margin-top: 22px;
+            padding: 12px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .profile-card button:hover {
+            background: #1d4ed8;
+        }
+
+        .profile-card button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .profile-message {
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .profile-info {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-info h3 {
+            margin-top: 0;
+        }
+
+        .back-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .profile-container {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="profile-container">
+
+        <a href="dashboard.html" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+        <h1>My Profile</h1>
+
+        <p>Manage your account information.</p>
+
+        <section class="profile-card">
+
+            <div class="profile-avatar" id="profileAvatar">U</div>
+
+            <form id="profileForm">
+
+                <label for="profileName">Full Name</label>
+
+                <input
+                    type="text"
+                    id="profileName"
+                    placeholder="Enter your full name"
+                    maxlength="100"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="profileEmail">Email Address</label>
+
+                <input
+                    type="email"
+                    id="profileEmail"
+                    placeholder="Enter your email"
+                    maxlength="150"
+                    autocomplete="email"
+                    required
+                >
+
+                <button type="submit" id="saveProfileButton">
+                    Save Changes
+                </button>
+
+                <p
+                    id="profileMessage"
+                    class="profile-message"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+            </form>
+
+            <div class="profile-info">
+
+                <h3>Account Information</h3>
+
+                <p>
+                    <strong>User ID:</strong>
+                    <span id="userId">Not available</span>
+                </p>
+
+                <p>
+                    <strong>Account Status:</strong>
+                    <span>Active</span>
+                </p>
+
+                <p>
+                    <strong>Account Role:</strong>
+                    <span id="userRole">User</span>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        "use strict";
+
+        // GET STORED OBJECT
+        function getStoredObject(key) {
+            try {
+                return JSON.parse(sessionStorage.getItem(key) || "null");
+            } catch {
+                return null;
+            }
+        }
+
+
+        // SHOW MESSAGE
+        function showMessage(message, isError = false) {
+            const messageElement =
+                document.getElementById("profileMessage");
+
+            messageElement.textContent = message;
+
+            messageElement.style.color =
+                isError ? "#dc2626" : "#16a34a";
+        }
+
+
+        // UPDATE PROFILE AVATAR
+        function updateAvatar(name) {
+            const avatar = document.getElementById("profileAvatar");
+
+            const firstLetter = name.trim().charAt(0).toUpperCase();
+
+            avatar.textContent = firstLetter || "U";
+        }
+
+
+        // LOAD PROFILE INFORMATION
+        function loadProfile() {
+            const user = getStoredObject("currentUser");
+            const token = sessionStorage.getItem("sessionToken");
+
+            if (!user || !token) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            document.getElementById("profileName").value =
+                user.name || "";
+
+            document.getElementById("profileEmail").value =
+                user.email || "";
+
+            document.getElementById("userId").textContent =
+                user.userId || "Not available";
+
+            document.getElementById("userRole").textContent =
+                user.role || "USER";
+
+            updateAvatar(user.name || user.email || "U");
+        }
+
+
+        // SAVE PROFILE INFORMATION
+        document.getElementById("profileForm").addEventListener(
+            "submit",
+            function (event) {
+
+                event.preventDefault();
+
+                const user = getStoredObject("currentUser");
+                const token = sessionStorage.getItem("sessionToken");
+
+                if (!user || !token) {
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const name = document
+                    .getElementById("profileName")
+                    .value.trim();
+
+                const email = document
+                    .getElementById("profileEmail")
+                    .value.trim();
+
+                if (!name || !email) {
+                    showMessage(
+                        "Please fill in all fields.",
+                        true
+                    );
+                    return;
+                }
+
+                if (name.length > 100) {
+                    showMessage(
+                        "Name cannot exceed 100 characters.",
+                        true
+                    );
+                    return;
+                }
+
+                if (email.length > 150) {
+                    showMessage(
+                        "Email cannot exceed 150 characters.",
+                        true
+                    );
+                    return;
+                }
+
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    showMessage(
+                        "Please enter a valid email address.",
+                        true
+                    );
+                    return;
+                }
+
+                // Update stored user information.
+                user.name = name;
+                user.email = email;
+
+                sessionStorage.setItem(
+                    "currentUser",
+                    JSON.stringify(user)
+                );
+
+                // Update locally stored resume information.
+                const resume = getStoredObject("resumeData");
+
+                if (resume) {
+                    resume.name = name;
+                    resume.email = email;
+
+                    sessionStorage.setItem(
+                        "resumeData",
+                        JSON.stringify(resume)
+                    );
+                }
+
+                // Update avatar.
+                updateAvatar(name);
+
+                showMessage(
+                    "Profile updated for this session."
+                );
+
+            }
+        );
+
+
+        // CHECK LOGIN AND LOAD PROFILE
+        loadProfile();
+
+    </script>
+
+</body>
+
+</html>

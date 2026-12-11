@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skill Gap Analysis | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .skill-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .skill-header,
+        .skill-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .skill-header h1 {
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+
+        .skill-header h2 {
+            margin-bottom: 15px;
+            color: #1e293b;
+        }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .skill-card h2 {
+            margin-bottom: 18px;
+            color: #1e293b;
+        }
+
+        .skill-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+
+        .skill-list li {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 7px;
+            background: #f3f4f6;
+            line-height: 1.5;
+        }
+
+        .matched li {
+            border-left: 5px solid #16a34a;
+        }
+
+        .missing li {
+            border-left: 5px solid #dc2626;
+        }
+
+        .skill-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .skill-actions a {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            transition: background 0.2s;
+        }
+
+        .skill-actions a:hover {
+            background: #1d4ed8;
+        }
+
+        .skill-message {
+            color: #64748b;
+            line-height: 1.7;
+            margin-top: 10px;
+        }
+
+        .skill-score {
+            font-size: 38px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-top: 10px;
+        }
+
+        .score-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .skill-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            color: #64748b;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .recommendations li {
+            border-left: 5px solid #2563eb;
+        }
+
+        .skill-footer {
+            text-align: center;
+            color: #64748b;
+            margin-top: 25px;
+            padding: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .skill-container {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .skill-header,
+            .skill-card {
+                padding: 18px;
+            }
+
+            .skill-score {
+                font-size: 32px;
+            }
+
+            .skill-actions {
+                flex-direction: column;
+            }
+
+            .skill-actions a {
+                text-align: center;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <main class="skill-container">
+
+        <!-- Page Header -->
+        <section class="skill-header">
+
+            <h1>Skill Gap Analysis</h1>
+
+            <p>
+                Identify your matched skills and discover which skills
+                you can work on to improve your job match.
+            </p>
+
+            <div class="skill-actions">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="saved-jobs.html">Browse Jobs</a>
+                <a href="resume.html">Update Resume</a>
+            </div>
+
+        </section>
+
+
+        <!-- Latest Match -->
+        <section class="skill-header">
+
+            <h2>Latest Job Match</h2>
+
+            <p class="score-label">Your Resume Match Percentage</p>
+
+            <p class="skill-score" id="matchPercentage">0%</p>
+
+            <p id="matchMessage" class="skill-message">
+                Loading your latest job analysis...
+            </p>
+
+        </section>
+
+
+        <!-- Skills Section -->
+        <section class="skill-grid">
+
+            <!-- Matched Skills -->
+            <div class="skill-card">
+
+                <h2>Matched Skills</h2>
+
+                <p>
+                    Skills already present in your resume and matching
+                    the job requirements.
+                </p>
+
+                <ul class="skill-list matched" id="matchedSkills">
+                    <li>No matched skills available.</li>
+                </ul>
+
+            </div>
+
+
+            <!-- Missing Skills -->
+            <div class="skill-card">
+
+                <h2>Missing Skills</h2>
+
+                <p>
+                    Skills required by the job that were not found
+                    in your resume.
+                </p>
+
+                <ul class="skill-list missing" id="missingSkills">
+                    <li>No missing skills available.</li>
+                </ul>
+
+            </div>
+
+        </section>
+
+
+        <!-- Recommendations -->
+        <section class="skill-card">
+
+            <h2>Recommended Next Steps</h2>
+
+            <p>
+                Suggestions based on the missing skills identified
+                in your latest job analysis.
+            </p>
+
+            <ul class="skill-list recommendations" id="recommendations">
+                <li>Analyze a job to receive skill recommendations.</li>
+            </ul>
+
+        </section>
+
+
+        <!-- Footer -->
+        <div class="skill-footer">
+            <p>Smart Resume Analyzer | Skill Gap Analysis</p>
+        </div>
+
+    </main>
+
+
+    <script>
+
+        "use strict";
+
+
+        // Get stored JSON data safely
+        function getStoredObject(key) {
+
+            try {
+
+                return JSON.parse(
+                    sessionStorage.getItem(key) || "null"
+                );
+
+            } catch (error) {
+
+                console.error("Error reading session data:", error);
+
+                return null;
+
+            }
+        }
+
+
+        // Display skills in a list
+        function displaySkills(elementId, skills, emptyMessage) {
+
+            const list = document.getElementById(elementId);
+
+            list.innerHTML = "";
+
+            if (!Array.isArray(skills) || skills.length === 0) {
+
+                const li = document.createElement("li");
+
+                li.textContent = emptyMessage;
+
+                list.appendChild(li);
+
+                return;
+            }
+
+            skills.forEach(skill => {
+
+                const li = document.createElement("li");
+
+                li.textContent = String(skill);
+
+                list.appendChild(li);
+
+            });
+
+        }
+
+
+        // Display recommended learning steps
+        function loadRecommendations(missingSkills) {
+
+            const list = document.getElementById("recommendations");
+
+            list.innerHTML = "";
+
+            if (!Array.isArray(missingSkills) || missingSkills.length === 0) {
+
+                const li = document.createElement("li");
+
+                li.textContent =
+                    "Keep updating your resume with relevant projects and skills.";
+
+                list.appendChild(li);
+
+                return;
+            }
+
+
+            missingSkills.forEach(skill => {
+
+                const li = document.createElement("li");
+
+                li.textContent =
+                    "Consider learning and practicing " + String(skill) + ".";
+
+                list.appendChild(li);
+
+            });
+
+
+            const finalItem = document.createElement("li");
+
+            finalItem.textContent =
+                "Add newly acquired skills to your resume when you can demonstrate them.";
+
+            list.appendChild(finalItem);
+
+        }
+
+
+        // Load latest skill gap analysis
+        function loadSkillGap() {
+
+            const user = getStoredObject("currentUser");
+
+            const token = sessionStorage.getItem("sessionToken");
+
+
+            // Check login
+            if (!user || !token) {
+
+                window.location.href = "login.html";
+
+                return;
+            }
+
+
+            // Get latest match result
+            const match = getStoredObject("matchResult");
+
+
+            // Check whether analysis exists
+            if (!match) {
+
+                document.getElementById("matchPercentage").textContent = "0%";
+
+                document.getElementById("matchMessage").textContent =
+                    "Please analyze a job first to view your skill gap.";
+
+                displaySkills(
+                    "matchedSkills",
+                    [],
+                    "No matched skills available."
+                );
+
+                displaySkills(
+                    "missingSkills",
+                    [],
+                    "No missing skills available."
+                );
+
+                loadRecommendations([]);
+
+                return;
+            }
+
+
+            // Display match percentage
+            const percentage = Number(match.percentage || 0);
+
+            document.getElementById("matchPercentage").textContent =
+                (Number.isFinite(percentage) ? percentage.toFixed(1) : "0.0") + "%";
+
+
+            // Display analysis message
+            document.getElementById("matchMessage").textContent =
+                "Your latest job matching analysis is displayed below.";
+
+
+            // Get matched and missing skills
+            const matchedSkills = Array.isArray(match.matchedSkills)
+                ? match.matchedSkills
+                : [];
+
+            const missingSkills = Array.isArray(match.missingSkills)
+                ? match.missingSkills
+                : [];
+
+
+            // Display matched skills
+            displaySkills(
+                "matchedSkills",
+                matchedSkills,
+                "No matched skills found."
+            );
+
+
+            // Display missing skills
+            displaySkills(
+                "missingSkills",
+                missingSkills,
+                "Great! No missing skills were reported."
+            );
+
+
+            // Display recommendations
+            loadRecommendations(missingSkills);
+
+        }
+
+
+        // Run when page loads
+        document.addEventListener("DOMContentLoaded", loadSkillGap);
+
+    </script>
+
+</body>
+
+</html>

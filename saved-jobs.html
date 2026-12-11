@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Saved Jobs | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+
+    <style>
+        .jobs-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .jobs-header {
+            margin-bottom: 25px;
+        }
+
+        .job-filters {
+            margin: 25px 0;
+        }
+
+        .job-filters input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .filter-count {
+            color: #64748b;
+            margin: 15px 0;
+        }
+
+        .job-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        .job-card h3 {
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+
+        .job-card p {
+            margin: 8px 0;
+        }
+
+        .job-card button,
+        .filter-actions button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .job-card button:hover,
+        .filter-actions button:hover {
+            background: #1d4ed8;
+        }
+
+        .job-card button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .job-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        .job-section h2 {
+            margin-bottom: 18px;
+        }
+
+        .job-section input,
+        .job-section textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 16px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .job-section textarea {
+            resize: vertical;
+        }
+
+        .job-section button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .job-section button:hover {
+            background: #1d4ed8;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .job-actions a {
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            .jobs-container {
+                padding: 12px;
+            }
+
+            .job-section {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a class="logo" href="get-started.html">
+            SmartResume
+        </a>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="get-started.html">Home</a>
+            <a href="resume.html">Analyze Resume</a>
+            <a href="skill-gap.html">Skill Gap Analysis</a>
+        </nav>
+
+    </header>
+
+    <main class="jobs-container">
+
+        <section class="jobs-header">
+
+            <h1>Saved Jobs</h1>
+
+            <p>
+                Explore job opportunities and find jobs matching your skills.
+            </p>
+
+        </section>
+
+        <section class="job-section">
+
+            <h2>Search Jobs</h2>
+
+            <div class="job-filters">
+
+                <input
+                    type="text"
+                    id="jobSearch"
+                    placeholder="Search by job title or company name..."
+                    aria-label="Search jobs by title or company"
+                >
+
+            </div>
+
+            <p class="filter-count" id="filterCount">
+                Jobs will appear below.
+            </p>
+
+            <h2>Available Jobs</h2>
+
+            <div id="jobsList">
+                <p>Loading available jobs...</p>
+            </div>
+
+        </section>
+
+        <section class="job-section">
+
+            <h2>Add a New Job</h2>
+
+            <form id="addJobForm">
+
+                <label for="newJobTitle">
+                    Job Title
+                </label>
+
+                <input
+                    type="text"
+                    id="newJobTitle"
+                    placeholder="Example: Java Developer"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="newCompanyName">
+                    Company Name
+                </label>
+
+                <input
+                    type="text"
+                    id="newCompanyName"
+                    placeholder="Example: ABC Technologies"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="newRequiredSkills">
+                    Required Skills
+                </label>
+
+                <textarea
+                    id="newRequiredSkills"
+                    rows="4"
+                    maxlength="2000"
+                    placeholder="Java, HTML, CSS, MySQL"
+                    required
+                ></textarea>
+
+                <p class="input-help">
+                    Separate required skills using commas.
+                </p>
+
+                <button type="submit">
+                    Add Job
+                </button>
+
+                <p
+                    id="addJobMessage"
+                    class="form-message"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+
+        </section>
+
+        <section class="job-section">
+
+            <h2>Quick Actions</h2>
+
+            <div class="job-actions">
+
+                <a href="dashboard.html" class="btn">
+                    Back to Dashboard
+                </a>
+
+                <a href="resume.html" class="btn">
+                    Analyze Resume
+                </a>
+
+                <a href="match-history.html" class="btn">
+                    Match History
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

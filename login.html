@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body class="auth-page">
+
+    <header class="navbar">
+
+        <a class="logo" href="get-started.html">
+            SmartResume
+        </a>
+
+        <nav>
+            <a href="get-started.html">Home</a>
+        </nav>
+
+    </header>
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <div class="auth-icon">👋</div>
+
+            <h1>Welcome Back</h1>
+
+            <p class="muted">
+                Enter your details to continue.
+            </p>
+
+            <form id="loginForm">
+
+                <label for="loginEmail">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="loginEmail"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="loginPassword">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="primary-button full-button"
+                    id="loginButton"
+                >
+                    Login
+                </button>
+
+                <p
+                    id="loginMessage"
+                    class="form-message"
+                    aria-live="polite"
+                    role="status"
+                ></p>
+
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <a href="signup.html">Sign Up</a>
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

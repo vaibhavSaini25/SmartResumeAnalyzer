@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Download Resume | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .download-container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .download-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .download-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .download-actions button,
+        .download-actions a {
+            padding: 11px 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .download-actions button:hover,
+        .download-actions a:hover {
+            background: #1d4ed8;
+        }
+
+        .download-actions button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .resume-preview {
+            background: white;
+            padding: 45px;
+            min-height: 700px;
+            border-radius: 10px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+        }
+
+        .resume-name {
+            font-size: 32px;
+            color: #1e3a8a;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .resume-contact {
+            color: #555;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .resume-divider {
+            border: none;
+            border-top: 2px solid #2563eb;
+            margin: 20px 0;
+        }
+
+        .resume-section {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+
+        .resume-section h2 {
+            color: #2563eb;
+            font-size: 19px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .resume-section p {
+            color: #444;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            color: #dc2626;
+            line-height: 1.7;
+        }
+
+        .empty-message a {
+            color: #2563eb;
+        }
+
+        .back-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .loading-message {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            color: #2563eb;
+        }
+
+        @media print {
+
+            body {
+                background: white !important;
+            }
+
+            .download-header,
+            .download-actions,
+            .back-link,
+            .no-print,
+            .loading-message,
+            .empty-message {
+                display: none !important;
+            }
+
+            .download-container {
+                margin: 0;
+                padding: 0;
+                max-width: 100%;
+            }
+
+            .resume-preview {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 25px;
+                min-height: auto;
+            }
+
+            .resume-name {
+                font-size: 28px;
+            }
+
+            .resume-section h2 {
+                color: #2563eb !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .resume-divider {
+                border-top-color: #2563eb !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .download-container {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .resume-preview {
+                padding: 20px;
+            }
+
+            .resume-name {
+                font-size: 25px;
+            }
+
+            .download-actions button,
+            .download-actions a {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="download-container">
+
+        <a href="dashboard.html" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+        <header class="download-header">
+
+            <div>
+                <h1>Resume Download</h1>
+                <p>Preview and download your saved professional resume.</p>
+            </div>
+
+        </header>
+
+        <div class="download-actions">
+
+            <button
+                type="button"
+                id="downloadButton"
+                onclick="downloadResume()"
+                disabled>
+                Download as PDF
+            </button>
+
+            <button
+                type="button"
+                id="printButton"
+                onclick="printResume()"
+                disabled>
+                Print Resume
+            </button>
+
+            <a href="resume.html">
+                Edit Resume
+            </a>
+
+        </div>
+
+        <div
+            id="loadingMessage"
+            class="loading-message">
+            Loading your saved resume...
+        </div>
+
+        <div
+            id="emptyMessage"
+            class="empty-message"
+            style="display:none;">
+
+            No saved resume information found.
+
+            <br><br>
+
+            Please create and save your resume first.
+
+            <br><br>
+
+            <a href="resume.html">Create Resume</a>
+
+        </div>
+
+        <div
+            id="errorMessage"
+            class="empty-message"
+            style="display:none;">
+        </div>
+
+        <section
+            id="resumePreview"
+            class="resume-preview"
+            style="display:none;">
+
+            <h1 class="resume-name" id="resumeName">
+                Your Name
+            </h1>
+
+            <div class="resume-contact">
+                <p id="resumeEmail"></p>
+            </div>
+
+            <hr class="resume-divider">
+
+            <section class="resume-section">
+
+                <h2>Education</h2>
+
+                <p id="resumeEducation"></p>
+
+            </section>
+
+            <section class="resume-section">
+
+                <h2>Experience</h2>
+
+                <p id="resumeExperience"></p>
+
+            </section>
+
+            <section class="resume-section">
+
+                <h2>Technical Skills</h2>
+
+                <p id="resumeSkills"></p>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        "use strict";
+
+        const API_BASE = "http://localhost:8080";
+
+        let resumeLoaded = false;
+
+
+        // GET STORED OBJECT
+        function getStoredObject(key) {
+
+            try {
+
+                return JSON.parse(
+                    sessionStorage.getItem(key) || "null"
+                );
+
+            } catch {
+
+                return null;
+
+            }
+
+        }
+
+
+        // SHOW MESSAGE
+        function showError(message) {
+
+            const errorElement =
+                document.getElementById("errorMessage");
+
+            errorElement.textContent = message;
+
+            errorElement.style.display = "block";
+
+            document.getElementById("loadingMessage").style.display =
+                "none";
+
+        }
+
+
+        // DISPLAY EMPTY MESSAGE
+        function showEmptyMessage() {
+
+            document.getElementById("loadingMessage").style.display =
+                "none";
+
+            document.getElementById("resumePreview").style.display =
+                "none";
+
+            document.getElementById("emptyMessage").style.display =
+                "block";
+
+        }
+
+
+        // DISPLAY RESUME INFORMATION
+        function displayResume(resume, user) {
+
+            document.getElementById("resumeName").textContent =
+                resume.name || user.name || "Your Name";
+
+            document.getElementById("resumeEmail").textContent =
+                resume.email || user.email || "";
+
+            document.getElementById("resumeEducation").textContent =
+                resume.education || "Not provided";
+
+            document.getElementById("resumeExperience").textContent =
+                resume.experience || "Not provided";
+
+            document.getElementById("resumeSkills").textContent =
+                resume.skills || "Not provided";
+
+            document.getElementById("loadingMessage").style.display =
+                "none";
+
+            document.getElementById("emptyMessage").style.display =
+                "none";
+
+            document.getElementById("errorMessage").style.display =
+                "none";
+
+            document.getElementById("resumePreview").style.display =
+                "block";
+
+            document.getElementById("downloadButton").disabled =
+                false;
+
+            document.getElementById("printButton").disabled =
+                false;
+
+            resumeLoaded = true;
+
+        }
+
+
+        // LOAD SAVED RESUME FROM BACKEND
+        async function loadResume() {
+
+            const user = getStoredObject("currentUser");
+
+            const token = sessionStorage.getItem("sessionToken");
+
+            if (!user || !token) {
+
+                window.location.href = "login.html";
+
+                return;
+
+            }
+
+            try {
+
+                const response = await fetch(
+                    `${API_BASE}/api/resume-details`,
+                    {
+                        method: "GET",
+
+                        headers: {
+                            "X-Session-Token": token
+                        }
+                    }
+                );
+
+                const result = await response.json();
+
+                if (response.status === 401) {
+
+                    sessionStorage.clear();
+
+                    window.location.href = "login.html";
+
+                    return;
+
+                }
+
+                if (response.status === 404) {
+
+                    showEmptyMessage();
+
+                    return;
+
+                }
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.error || "Unable to load your resume."
+                    );
+
+                }
+
+                // Store the latest resume locally.
+                sessionStorage.setItem(
+                    "resumeData",
+                    JSON.stringify(result)
+                );
+
+                displayResume(result, user);
+
+            } catch (error) {
+
+                console.error("Resume loading error:", error);
+
+                showError(
+                    error.message ||
+                    "Unable to connect to the server. Please try again."
+                );
+
+            }
+
+        }
+
+
+        // DOWNLOAD RESUME AS PDF
+        function downloadResume() {
+
+            if (!resumeLoaded) {
+
+                alert(
+                    "Please wait until your resume has loaded."
+                );
+
+                return;
+
+            }
+
+            window.print();
+
+        }
+
+
+        // PRINT RESUME
+        function printResume() {
+
+            if (!resumeLoaded) {
+
+                alert(
+                    "Please wait until your resume has loaded."
+                );
+
+                return;
+
+            }
+
+            window.print();
+
+        }
+
+
+        // LOAD RESUME WHEN PAGE OPENS
+        loadResume();
+
+    </script>
+
+</body>
+
+</html>

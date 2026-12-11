@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Application Tracker | Smart Resume Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .tracker-container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 25px;
+        }
+
+        .tracker-header {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .tracker-header h1 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .tracker-header p {
+            color: #64748b;
+        }
+
+        .tracker-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .tracker-actions a {
+            padding: 11px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .tracker-actions a:hover {
+            background: #1d4ed8;
+        }
+
+        .tracker-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        .stat-card h2 {
+            color: #2563eb;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            color: #64748b;
+        }
+
+        .add-application {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .add-application h2 {
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .add-application label {
+            display: block;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .add-application input,
+        .add-application textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .add-application input:focus,
+        .add-application textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .application-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            margin: 18px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .application-card h3 {
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+
+        .application-card p {
+            color: #64748b;
+            margin: 9px 0;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .application-card select {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-top: 12px;
+            width: 100%;
+            max-width: 250px;
+            background: white;
+        }
+
+        .application-card button,
+        .add-application button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .application-card button:hover,
+        .add-application button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 13px;
+            background: #e8efff;
+            color: #2563eb;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+
+        .status-Saved {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .status-Applied {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-Interview {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-Selected {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-Rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        #message {
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .message-success {
+            color: #15803d;
+        }
+
+        .message-error {
+            color: #dc2626;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .section-heading {
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .dashboard-actions a {
+            padding: 11px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        @media (max-width: 600px) {
+            .tracker-container {
+                padding: 12px;
+            }
+
+            .tracker-header,
+            .add-application,
+            .application-card {
+                padding: 18px;
+            }
+
+            .tracker-actions,
+            .dashboard-actions {
+                flex-direction: column;
+            }
+
+            .tracker-actions a,
+            .dashboard-actions a {
+                text-align: center;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header>
+
+        <h2>SmartResume</h2>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="get-started.html">Home</a>
+            <a href="resume.html">Analyze Resume</a>
+            <a href="saved-jobs.html">Saved Jobs</a>
+        </nav>
+
+    </header>
+
+
+    <main class="tracker-container">
+
+        <!-- Page Header -->
+        <section class="tracker-header">
+
+            <h1>Application Tracker</h1>
+
+            <p>
+                Track and manage your job applications in one place.
+                Monitor your application progress and update your status.
+            </p>
+
+            <div class="tracker-actions">
+
+                <a href="dashboard.html">Dashboard</a>
+
+                <a href="saved-jobs.html">Explore Jobs</a>
+
+                <a href="match-history.html">Match History</a>
+
+            </div>
+
+        </section>
+
+
+        <!-- Application Statistics -->
+        <section class="tracker-stats">
+
+            <div class="stat-card">
+                <h2 id="totalCount">0</h2>
+                <p>Total Applications</p>
+            </div>
+
+            <div class="stat-card">
+                <h2 id="savedCount">0</h2>
+                <p>Saved</p>
+            </div>
+
+            <div class="stat-card">
+                <h2 id="appliedCount">0</h2>
+                <p>Applied</p>
+            </div>
+
+            <div class="stat-card">
+                <h2 id="interviewCount">0</h2>
+                <p>Interviews</p>
+            </div>
+
+            <div class="stat-card">
+                <h2 id="selectedCount">0</h2>
+                <p>Selected</p>
+            </div>
+
+        </section>
+
+
+        <!-- Add Application -->
+        <section class="add-application">
+
+            <h2>Add Job Application</h2>
+
+            <form id="applicationForm">
+
+                <label for="jobId">Job ID</label>
+
+                <input
+                    type="number"
+                    id="jobId"
+                    min="1"
+                    placeholder="Enter job ID from Saved Jobs"
+                    required
+                >
+
+                <label for="notes">Application Notes</label>
+
+                <textarea
+                    id="notes"
+                    rows="4"
+                    maxlength="1000"
+                    placeholder="Add application notes..."
+                ></textarea>
+
+                <button type="submit" id="addApplicationButton">
+                    Add Application
+                </button>
+
+            </form>
+
+            <p id="message" aria-live="polite"></p>
+
+        </section>
+
+
+        <!-- Applications List -->
+        <section>
+
+            <h2 class="section-heading">My Applications</h2>
+
+            <div id="applicationsList" aria-live="polite">
+                Loading applications...
+            </div>
+
+        </section>
+
+
+        <!-- Bottom Navigation -->
+        <div class="dashboard-actions">
+
+            <a href="dashboard.html" class="btn">
+                Back to Dashboard
+            </a>
+
+            <a href="saved-jobs.html" class="btn">
+                Explore Jobs
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <script>
+
+        "use strict";
+
+
+        // Backend URL
+        const API_BASE = "http://localhost:8080";
+
+
+        // Session token
+        const token = sessionStorage.getItem("sessionToken");
+
+
+        // HTML elements
+        const applicationForm =
+            document.getElementById("applicationForm");
+
+        const applicationsList =
+            document.getElementById("applicationsList");
+
+        const message =
+            document.getElementById("message");
+
+        const addApplicationButton =
+            document.getElementById("addApplicationButton");
+
+
+        // Check authentication
+        function checkAuthentication() {
+
+            const currentUser = sessionStorage.getItem("currentUser");
+
+            if (!currentUser || !token) {
+
+                window.location.href = "login.html";
+
+                return false;
+            }
+
+            try {
+
+                JSON.parse(currentUser);
+
+                return true;
+
+            } catch (error) {
+
+                sessionStorage.removeItem("currentUser");
+
+                sessionStorage.removeItem("sessionToken");
+
+                window.location.href = "login.html";
+
+                return false;
+            }
+
+        }
+
+
+        // Request headers
+        function getHeaders() {
+
+            return {
+                "Content-Type": "application/json",
+                "X-Session-Token": token
+            };
+
+        }
+
+
+        // Display messages
+        function showMessage(text, isError = false) {
+
+            message.textContent = text;
+
+            message.className = isError
+                ? "message-error"
+                : "message-success";
+
+        }
+
+
+        // Safely read JSON response
+        async function readResponse(response) {
+
+            const text = await response.text();
+
+            let data = {};
+
+            try {
+
+                data = text ? JSON.parse(text) : {};
+
+            } catch (error) {
+
+                throw new Error("Invalid response received from server.");
+
+            }
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error || "Request failed. Please try again."
+                );
+
+            }
+
+            return data;
+
+        }
+
+
+        // Update application statistics
+        function updateStatistics(applications) {
+
+            const getStatus = application =>
+                String(
+                    application.status ||
+                    application.applicationStatus ||
+                    application.application_status ||
+                    ""
+                ).trim().toLowerCase();
+
+
+            document.getElementById("totalCount").textContent =
+                applications.length;
+
+
+            document.getElementById("savedCount").textContent =
+                applications.filter(a => getStatus(a) === "saved").length;
+
+
+            document.getElementById("appliedCount").textContent =
+                applications.filter(a => getStatus(a) === "applied").length;
+
+
+            document.getElementById("interviewCount").textContent =
+                applications.filter(a => getStatus(a) === "interview").length;
+
+
+            document.getElementById("selectedCount").textContent =
+                applications.filter(a => getStatus(a) === "selected").length;
+
+        }
+
+
+        // Create application card
+        function createApplicationCard(application) {
+
+            const card = document.createElement("div");
+
+            card.className = "application-card";
+
+
+            // Job title
+            const title = document.createElement("h3");
+
+            title.textContent =
+                application.jobTitle || "Unknown Job";
+
+
+            // Company
+            const company = document.createElement("p");
+
+            company.textContent =
+                "Company: " +
+                (application.companyName || "Unknown Company");
+
+
+            // Job ID
+            const jobId = document.createElement("p");
+
+            jobId.textContent =
+                "Job ID: " +
+                (application.jobId || "N/A");
+
+
+            // Application date
+            const date = document.createElement("p");
+
+            date.textContent =
+                "Date: " +
+                (application.appliedDate ||
+                    application.applied_date ||
+                    "Not available");
+
+
+            // Application status
+            const currentStatus =
+                application.status ||
+                application.applicationStatus ||
+                application.application_status ||
+                "Saved";
+
+
+            const statusLabel = document.createElement("span");
+
+            statusLabel.className =
+                "status status-" + currentStatus;
+
+            statusLabel.textContent = currentStatus;
+
+
+            // Notes
+            const notes = document.createElement("p");
+
+            notes.textContent =
+                "Notes: " + (application.notes || "No notes");
+
+
+            // Status dropdown
+            const statusSelect = document.createElement("select");
+
+            statusSelect.setAttribute(
+                "aria-label",
+                "Update application status"
+            );
+
+
+            const statuses = [
+                "Saved",
+                "Applied",
+                "Interview",
+                "Selected",
+                "Rejected"
+            ];
+
+
+            statuses.forEach(status => {
+
+                const option = document.createElement("option");
+
+                option.value = status;
+
+                option.textContent = status;
+
+                if (
+                    status.toLowerCase() ===
+                    String(currentStatus).toLowerCase()
+                ) {
+
+                    option.selected = true;
+
+                }
+
+                statusSelect.appendChild(option);
+
+            });
+
+
+            // Update button
+            const updateButton = document.createElement("button");
+
+            updateButton.type = "button";
+
+            updateButton.textContent = "Update Status";
+
+
+            updateButton.addEventListener("click", () => {
+
+                const applicationId =
+                    application.applicationId ||
+                    application.application_id;
+
+                if (!applicationId) {
+
+                    showMessage(
+                        "Application ID is missing. Cannot update status.",
+                        true
+                    );
+
+                    return;
+                }
+
+                updateApplicationStatus(
+                    applicationId,
+                    statusSelect.value,
+                    updateButton
+                );
+
+            });
+
+
+            // Add elements
+            card.append(
+                title,
+                company,
+                jobId,
+                date,
+                statusLabel,
+                notes,
+                statusSelect,
+                updateButton
+            );
+
+
+            return card;
+
+        }
+
+
+        // Display applications
+        function displayApplications(applications) {
+
+            applicationsList.innerHTML = "";
+
+
+            if (!Array.isArray(applications)) {
+
+                applicationsList.textContent =
+                    "Invalid application data received.";
+
+                return;
+            }
+
+
+            updateStatistics(applications);
+
+
+            // Empty state
+            if (applications.length === 0) {
+
+                const empty = document.createElement("div");
+
+                empty.className = "empty-state";
+
+                empty.textContent =
+                    "No applications added yet. Explore jobs and start tracking your applications.";
+
+                applicationsList.appendChild(empty);
+
+                return;
+            }
+
+
+            // Display each application
+            applications.forEach(application => {
+
+                const card = createApplicationCard(application);
+
+                applicationsList.appendChild(card);
+
+            });
+
+        }
+
+
+        // Load applications
+        async function loadApplications() {
+
+            applicationsList.textContent =
+                "Loading applications...";
+
+
+            try {
+
+                const response = await fetch(
+                    API_BASE + "/api/applications",
+                    {
+                        method: "GET",
+                        headers: getHeaders()
+                    }
+                );
+
+
+                const applications = await readResponse(response);
+
+
+                displayApplications(applications);
+
+
+            } catch (error) {
+
+                console.error("Application loading error:", error);
+
+                applicationsList.textContent = error.message;
+
+            }
+
+        }
+
+
+        // Update application status
+        async function updateApplicationStatus(
+            applicationId,
+            status,
+            button
+        ) {
+
+            button.disabled = true;
+
+            button.textContent = "Updating...";
+
+
+            try {
+
+                const response = await fetch(
+                    API_BASE + "/api/applications",
+                    {
+                        method: "PUT",
+
+                        headers: getHeaders(),
+
+                        body: JSON.stringify({
+                            applicationId: applicationId,
+                            status: status
+                        })
+                    }
+                );
+
+
+                await readResponse(response);
+
+
+                showMessage(
+                    "Application status updated successfully."
+                );
+
+
+                await loadApplications();
+
+
+            } catch (error) {
+
+                console.error("Status update error:", error);
+
+                showMessage(error.message, true);
+
+                button.disabled = false;
+
+                button.textContent = "Update Status";
+
+            }
+
+        }
+
+
+        // Add new application
+        applicationForm.addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+
+                const jobId = Number(
+                    document.getElementById("jobId").value
+                );
+
+                const notes =
+                    document.getElementById("notes").value.trim();
+
+
+                if (!Number.isInteger(jobId) || jobId <= 0) {
+
+                    showMessage(
+                        "Please enter a valid Job ID.",
+                        true
+                    );
+
+                    return;
+                }
+
+
+                addApplicationButton.disabled = true;
+
+                addApplicationButton.textContent = "Adding...";
+
+
+                try {
+
+                    const response = await fetch(
+                        API_BASE + "/api/applications",
+                        {
+                            method: "POST",
+
+                            headers: getHeaders(),
+
+                            body: JSON.stringify({
+                                jobId: jobId,
+                                notes: notes
+                            })
+                        }
+                    );
+
+
+                    await readResponse(response);
+
+
+                    showMessage(
+                        "Application added successfully."
+                    );
+
+
+                    applicationForm.reset();
+
+
+                    await loadApplications();
+
+
+                } catch (error) {
+
+                    console.error("Add application error:", error);
+
+                    showMessage(error.message, true);
+
+                } finally {
+
+                    addApplicationButton.disabled = false;
+
+                    addApplicationButton.textContent =
+                        "Add Application";
+
+                }
+
+            }
+        );
+
+
+        // Initialize page
+        document.addEventListener(
+            "DOMContentLoaded",
+            function() {
+
+                if (checkAuthentication()) {
+
+                    loadApplications();
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
