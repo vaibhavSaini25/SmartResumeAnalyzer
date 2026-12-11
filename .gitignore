@@ -1,0 +1,9 @@
+# Compiled Java files
+out/
+*.class
+
+# IDE configuration
+.vscode/
+
+# Log files
+*.log
