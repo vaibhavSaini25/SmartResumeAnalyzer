@@ -1,7 +1,6 @@
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Scanner;
-import java.io.Console;
 
 public class UserLoginTest {
 
@@ -11,30 +10,27 @@ public class UserLoginTest {
         char[] password = null;
 
         try {
-
             System.out.print("Enter registered email: ");
             String email = scanner.nextLine().trim();
 
-            if (email.isEmpty()
-                    || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-
-                System.out.println("Enter a valid email address.");
+            if (email.isEmpty()) {
+                System.out.println("Email cannot be empty.");
                 return;
             }
 
-            Console console = System.console();
+            if (System.console() != null) {
 
-            if (console == null) {
-                System.out.println(
-                    "Hidden password input is unavailable. "
-                    + "Run this program in a regular terminal."
-                );
-                return;
+                password = System.console().readPassword(
+                        "Enter password: ");
+
+            } else {
+
+                System.out.print("Enter password: ");
+                password = scanner.nextLine().toCharArray();
+
             }
 
-            password = console.readPassword("Enter password: ");
-
-            if (password == null || password.length == 0) {
+            if (password.length == 0) {
                 System.out.println("Password cannot be empty.");
                 return;
             }
@@ -52,15 +48,8 @@ public class UserLoginTest {
 
         } catch (SQLException e) {
 
-            System.out.println(
-                "Login failed due to a database error."
-            );
-
-        } catch (Exception e) {
-
-            System.out.println(
-                "An unexpected error occurred: " + e.getMessage()
-            );
+            System.out.println("Login failed due to a database error.");
+            e.printStackTrace();
 
         } finally {
 

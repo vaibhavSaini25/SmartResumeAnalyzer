@@ -51,7 +51,7 @@ public class CandidateScore implements Comparable<CandidateScore> {
         return matchPercentage;
     }
 
-    // Sort candidates by highest match percentage first
+    // Comparable implementation: descending order
     @Override
     public int compareTo(CandidateScore other) {
 
@@ -67,7 +67,7 @@ public class CandidateScore implements Comparable<CandidateScore> {
         );
     }
 
-    // Display candidate details
+    // Display candidate information
     @Override
     public String toString() {
 

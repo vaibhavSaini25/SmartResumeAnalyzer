@@ -5,38 +5,35 @@ import java.util.*;
 public class CollectionManager {
 
     // ArrayList
-    private final List<String> candidateNames = new ArrayList<>();
+    private final ArrayList<String> candidateNames = new ArrayList<>();
 
     // LinkedList
-    private final Queue<String> resumeQueue = new LinkedList<>();
+    private final LinkedList<String> resumeQueue = new LinkedList<>();
 
     // HashSet
-    private final Set<String> uniqueSkills = new HashSet<>();
+    private final HashSet<String> uniqueSkills = new HashSet<>();
 
     // LinkedHashSet
-    private final Set<String> orderedSkills = new LinkedHashSet<>();
+    private final LinkedHashSet<String> orderedSkills = new LinkedHashSet<>();
 
     // TreeSet
-    private final Set<String> sortedSkills = new TreeSet<>();
+    private final TreeSet<String> sortedSkills = new TreeSet<>();
 
     // HashMap
-    private final Map<Integer, String> candidates = new HashMap<>();
+    private final HashMap<Integer, String> candidates = new HashMap<>();
 
     // LinkedHashMap
-    private final Map<Integer, String> jobApplications =
+    private final LinkedHashMap<Integer, String> jobApplications =
             new LinkedHashMap<>();
 
     // TreeMap
-    private final Map<Integer, String> candidateScores =
-            new TreeMap<>();
+    private final TreeMap<Integer, String> candidateScores = new TreeMap<>();
 
     // Queue
-    private final Queue<String> applicationQueue =
-            new LinkedList<>();
+    private final Queue<String> applicationQueue = new LinkedList<>();
 
     // Deque
-    private final Deque<String> processingDeque =
-            new ArrayDeque<>();
+    private final Deque<String> processingDeque = new ArrayDeque<>();
 
     // PriorityQueue
     private final PriorityQueue<Integer> priorityQueue =
@@ -54,16 +51,6 @@ public class CollectionManager {
         return value.trim();
     }
 
-    // Validate ID
-    private void validateId(int id) {
-
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                    "ID must be greater than zero."
-            );
-        }
-    }
-
     // Add candidate
     public void addCandidate(String name) {
         candidateNames.add(validateText(name, "Candidate name"));
@@ -71,7 +58,7 @@ public class CollectionManager {
 
     // Add resume
     public void addResume(String resume) {
-        resumeQueue.offer(validateText(resume, "Resume"));
+        resumeQueue.add(validateText(resume, "Resume"));
     }
 
     // Add skills
@@ -87,29 +74,35 @@ public class CollectionManager {
     // Add candidate details
     public void addCandidateDetails(int id, String name) {
 
-        validateId(id);
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Candidate ID must be positive."
+            );
+        }
 
-        candidates.put(
-                id,
-                validateText(name, "Candidate name")
-        );
+        candidates.put(id, validateText(name, "Candidate name"));
     }
 
     // Add job application
     public void addJobApplication(int id, String job) {
 
-        validateId(id);
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Application ID must be positive."
+            );
+        }
 
-        jobApplications.put(
-                id,
-                validateText(job, "Job")
-        );
+        jobApplications.put(id, validateText(job, "Job"));
     }
 
     // Add candidate score
     public void addCandidateScore(int id, String score) {
 
-        validateId(id);
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Candidate ID must be positive."
+            );
+        }
 
         candidateScores.put(
                 id,
@@ -119,13 +112,11 @@ public class CollectionManager {
 
     // Queue operation
     public void addApplication(String application) {
-
         applicationQueue.offer(
                 validateText(application, "Application")
         );
     }
 
-    // Process application
     public void processApplication() {
 
         String application = applicationQueue.poll();
@@ -140,23 +131,9 @@ public class CollectionManager {
 
     // Deque operation
     public void addToDeque(String resume) {
-
         processingDeque.addFirst(
                 validateText(resume, "Resume")
         );
-    }
-
-    // Process deque
-    public void processDeque() {
-
-        String resume = processingDeque.pollFirst();
-
-        if (resume == null) {
-            System.out.println("No resumes available.");
-            return;
-        }
-
-        System.out.println("Processing Resume: " + resume);
     }
 
     // PriorityQueue operation
@@ -164,24 +141,11 @@ public class CollectionManager {
 
         if (score < 0 || score > 100) {
             throw new IllegalArgumentException(
-                    "Priority score must be between 0 and 100."
+                    "Score must be between 0 and 100."
             );
         }
 
         priorityQueue.offer(score);
-    }
-
-    // Process highest priority
-    public void processPriority() {
-
-        Integer score = priorityQueue.poll();
-
-        if (score == null) {
-            System.out.println("No priority scores available.");
-            return;
-        }
-
-        System.out.println("Highest Priority Score: " + score);
     }
 
     // Iterator traversal
@@ -205,29 +169,26 @@ public class CollectionManager {
         }
     }
 
-    // Sort candidates without changing original list
+    // Sort candidates alphabetically
     public void sortCandidates() {
 
-        List<String> sortedCandidates =
-                new ArrayList<>(candidateNames);
+        Collections.sort(candidateNames);
 
-        Collections.sort(sortedCandidates);
-
-        System.out.println("Sorted Candidates: " + sortedCandidates);
+        System.out.println(
+                "Sorted Candidates: " + candidateNames
+        );
     }
 
     // Sort candidates by name length
     public void sortCandidatesByLength() {
 
-        List<String> sortedCandidates =
-                new ArrayList<>(candidateNames);
-
-        sortedCandidates.sort(
+        candidateNames.sort(
                 Comparator.comparingInt(String::length)
+                          .thenComparing(Comparator.naturalOrder())
         );
 
         System.out.println(
-                "Candidates by Name Length: " + sortedCandidates
+                "Candidates by Name Length: " + candidateNames
         );
     }
 
@@ -237,7 +198,7 @@ public class CollectionManager {
         System.out.println("\n===== ARRAYLIST =====");
         System.out.println(candidateNames);
 
-        System.out.println("\n===== LINKEDLIST / RESUME QUEUE =====");
+        System.out.println("\n===== LINKEDLIST =====");
         System.out.println(resumeQueue);
 
         System.out.println("\n===== HASHSET =====");
@@ -258,7 +219,7 @@ public class CollectionManager {
         System.out.println("\n===== TREEMAP =====");
         System.out.println(candidateScores);
 
-        System.out.println("\n===== APPLICATION QUEUE =====");
+        System.out.println("\n===== QUEUE =====");
         System.out.println(applicationQueue);
 
         System.out.println("\n===== DEQUE =====");
@@ -318,11 +279,7 @@ public class CollectionManager {
 
         System.out.println("\n===== QUEUE PROCESSING =====");
         manager.processApplication();
-
-        System.out.println("\n===== DEQUE PROCESSING =====");
-        manager.processDeque();
-
-        System.out.println("\n===== PRIORITY PROCESSING =====");
-        manager.processPriority();
+        manager.processApplication();
+        manager.processApplication();
     }
 }

@@ -1,4 +1,3 @@
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,33 +11,25 @@ public class ResumeDAOTest {
         Scanner scanner = new Scanner(System.in);
 
         System.out.print("Enter registered user's email: ");
-        String email = scanner.nextLine();
+        String email = scanner.nextLine().trim();
+
+        if (email.isEmpty()
+                || !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+
+            System.out.println("Please enter a valid email address.");
+            return;
+        }
 
         try {
-            int userId = -1;
-
-            // Find the registered user's ID.
-            String sql = "SELECT user_id FROM users WHERE email = ?";
-
-            try (Connection connection = DBConnection.getConnection();
-                 PreparedStatement statement =
-                         connection.prepareStatement(sql)) {
-
-                statement.setString(1, email);
-
-                try (ResultSet result = statement.executeQuery()) {
-                    if (result.next()) {
-                        userId = result.getInt("user_id");
-                    }
-                }
-            }
+            int userId = findUserId(email);
 
             if (userId == -1) {
-                System.out.println("User not found. Register first.");
+                System.out.println(
+                        "User not found. Please register first."
+                );
                 return;
             }
 
-            // Save a sample resume.
             ResumeDAO resumeDAO = new ResumeDAO();
 
             int resumeId = resumeDAO.saveResume(
@@ -50,19 +41,52 @@ public class ResumeDAOTest {
                     "Java, HTML, CSS, MySQL"
             );
 
-            if (resumeId != -1) {
-                System.out.println("Resume saved successfully!");
-                System.out.println("Resume ID: " + resumeId);
+            if (resumeId > 0) {
+                System.out.println(
+                        "Resume saved successfully!"
+                );
+
+                System.out.println(
+                        "Generated Resume ID: " + resumeId
+                );
+
             } else {
-                System.out.println("Resume could not be saved.");
+                System.out.println(
+                        "Resume could not be saved."
+                );
             }
 
         } catch (SQLException e) {
-            System.out.println("Database operation failed.");
-            e.printStackTrace();
 
-        } finally {
-            scanner.close();
+            System.out.println(
+                    "Database operation failed: " + e.getMessage()
+            );
+
         }
+    }
+
+    // Find registered user's ID
+    private static int findUserId(String email)
+            throws SQLException {
+
+        String sql = "SELECT user_id FROM users WHERE email = ?";
+
+        try (
+                Connection connection = DBConnection.getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
+        ) {
+
+            statement.setString(1, email);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                if (result.next()) {
+                    return result.getInt("user_id");
+                }
+            }
+        }
+
+        return -1;
     }
 }

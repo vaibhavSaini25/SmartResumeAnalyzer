@@ -1,39 +1,5 @@
 public class TwoDimensionalArrayDemo {
 
-    // Calculate average score
-    public static double calculateAverage(int[] scores) {
-
-        if (scores == null || scores.length == 0) {
-            return 0.0;
-        }
-
-        int sum = 0;
-
-        for (int score : scores) {
-            sum += score;
-        }
-
-        return (double) sum / scores.length;
-    }
-
-    // Find highest score
-    public static int findHighestScore(int[] scores) {
-
-        if (scores == null || scores.length == 0) {
-            return -1;
-        }
-
-        int highest = scores[0];
-
-        for (int score : scores) {
-            if (score > highest) {
-                highest = score;
-            }
-        }
-
-        return highest;
-    }
-
     public static void main(String[] args) {
 
         int[][] candidateScores = {
@@ -42,7 +8,7 @@ public class TwoDimensionalArrayDemo {
             {95, 92, 98}
         };
 
-        System.out.println("===== CANDIDATE SCORES =====");
+        System.out.println("Candidate Scores:");
 
         for (int i = 0; i < candidateScores.length; i++) {
 
@@ -55,19 +21,28 @@ public class TwoDimensionalArrayDemo {
             System.out.println();
         }
 
-        System.out.println("\n===== CANDIDATE ANALYSIS =====");
+        System.out.println("\nAverage Scores:");
 
         for (int i = 0; i < candidateScores.length; i++) {
 
-            double average =
-                    calculateAverage(candidateScores[i]);
+            int sum = 0;
 
-            int highest =
-                    findHighestScore(candidateScores[i]);
+            for (int score : candidateScores[i]) {
+                sum += score;
+            }
 
-            System.out.println("\nCandidate " + (i + 1));
-            System.out.printf("Average Score: %.2f%n", average);
-            System.out.println("Highest Score: " + highest);
+            if (candidateScores[i].length == 0) {
+                System.out.println("Candidate " + (i + 1) + ": No scores available");
+                continue;
+            }
+
+            double average = (double) sum / candidateScores[i].length;
+
+            System.out.printf(
+                "Candidate %d: %.2f%n",
+                i + 1,
+                average
+            );
         }
     }
 }

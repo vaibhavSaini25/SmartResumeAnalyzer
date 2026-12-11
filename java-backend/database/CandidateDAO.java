@@ -7,59 +7,133 @@ import java.sql.SQLException;
 
 public class CandidateDAO {
 
-    public void addCandidate(String name, String email, String skills) {
+    // Validate candidate details
+    private void validateCandidate(
+            String name,
+            String email,
+            String skills) {
 
-        String sql = "INSERT INTO candidates (name, email, skills) VALUES (?, ?, ?)";
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Candidate name cannot be empty."
+            );
+        }
 
-        try (
-            Connection connection = JDBCConnection.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql)
-        ) {
+        if (email == null ||
+                !email.trim().matches(
+                        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
 
-            if (connection == null) {
-                System.out.println("Database connection unavailable.");
-                return;
-            }
+            throw new IllegalArgumentException(
+                    "Please enter a valid email address."
+            );
+        }
 
-            statement.setString(1, name);
-            statement.setString(2, email);
-            statement.setString(3, skills);
-
-            statement.executeUpdate();
-
-            System.out.println("Candidate added successfully.");
-
-        } catch (SQLException | NullPointerException e) {
-            System.out.println("Error: " + e.getMessage());
+        if (skills == null || skills.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Candidate skills cannot be empty."
+            );
         }
     }
 
-    public void displayCandidates() {
+    // Add a new candidate
+    public void addCandidate(
+            String name,
+            String email,
+            String skills) {
 
-        String sql = "SELECT * FROM candidates";
+        validateCandidate(name, email, skills);
+
+        String sql =
+                "INSERT INTO candidates (name, email, skills) "
+                + "VALUES (?, ?, ?)";
+
+        Connection connection = JDBCConnection.getConnection();
+
+        if (connection == null) {
+            System.out.println("Database connection unavailable.");
+            return;
+        }
 
         try (
-            Connection connection = JDBCConnection.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql)
+                connection;
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
         ) {
 
-            if (connection == null) {
-                System.out.println("Database connection unavailable.");
-                return;
+            statement.setString(1, name.trim());
+            statement.setString(2, email.trim());
+            statement.setString(3, skills.trim());
+
+            int rows = statement.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println(
+                        "Candidate added successfully."
+                );
             }
 
-            try (ResultSet result = statement.executeQuery()) {
+        } catch (SQLException e) {
 
-                while (result.next()) {
-                    System.out.println("\nCandidate ID: " + result.getInt("id"));
-                    System.out.println("Name: " + result.getString("name"));
-                    System.out.println("Email: " + result.getString("email"));
-                    System.out.println("Skills: " + result.getString("skills"));
-                }
+            System.out.println(
+                    "Candidate Insertion Error: " + e.getMessage()
+            );
+        }
+    }
+
+    // Display all candidates
+    public void displayCandidates() {
+
+        String sql =
+                "SELECT * FROM candidates ORDER BY id ASC";
+
+        Connection connection = JDBCConnection.getConnection();
+
+        if (connection == null) {
+            System.out.println("Database connection unavailable.");
+            return;
+        }
+
+        try (
+                connection;
+                PreparedStatement statement =
+                        connection.prepareStatement(sql);
+                ResultSet result = statement.executeQuery()
+        ) {
+
+            boolean found = false;
+
+            System.out.println("\n===== CANDIDATE DETAILS =====");
+
+            while (result.next()) {
+
+                found = true;
+
+                System.out.println(
+                        "\nCandidate ID: " + result.getInt("id")
+                );
+
+                System.out.println(
+                        "Name: " + result.getString("name")
+                );
+
+                System.out.println(
+                        "Email: " + result.getString("email")
+                );
+
+                System.out.println(
+                        "Skills: " + result.getString("skills")
+                );
             }
 
-        } catch (SQLException | NullPointerException e) {
-            System.out.println("Error: " + e.getMessage());
+            if (!found) {
+                System.out.println("No candidates found.");
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                    "Candidate Display Error: " + e.getMessage()
+            );
         }
     }
 
@@ -67,12 +141,7 @@ public class CandidateDAO {
 
         CandidateDAO dao = new CandidateDAO();
 
-        dao.addCandidate(
-            "Vaibhav",
-            "vaibhav@gmail.com",
-            "Java, Python, SQL"
-        );
-
+        // Display existing candidates without inserting duplicates.
         dao.displayCandidates();
     }
 }

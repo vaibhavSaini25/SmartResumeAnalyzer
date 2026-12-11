@@ -1,22 +1,25 @@
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.StreamTokenizer;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.StreamTokenizer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class StreamTokenizerDemo {
 
     public static void main(String[] args) {
 
-        String fileName = "resume-tokenizer.txt";
+        Path filePath = Paths.get("resume-tokenizer.txt");
 
         // Write resume data
-        try (FileWriter writer = new FileWriter(
-                fileName, StandardCharsets.UTF_8)) {
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                filePath, StandardCharsets.UTF_8)) {
 
-            writer.write("Vaibhav 101 Java 85.5 Python 90 SQL 80");
+            writer.write(
+                    "Vaibhav 101 Java 85.5 Python 90 SQL 80"
+            );
 
             System.out.println("File created successfully.");
 
@@ -26,29 +29,22 @@ public class StreamTokenizerDemo {
         }
 
         // Read using StreamTokenizer
-        try (FileReader reader = new FileReader(
-                fileName, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(
+                filePath, StandardCharsets.UTF_8)) {
 
             StreamTokenizer tokenizer = new StreamTokenizer(reader);
 
             System.out.println("\nResume Tokens:");
 
-            int tokenType;
+            while (tokenizer.nextToken() != StreamTokenizer.TT_EOF) {
 
-            while ((tokenType = tokenizer.nextToken())
-                    != StreamTokenizer.TT_EOF) {
-
-                if (tokenType == StreamTokenizer.TT_WORD) {
+                if (tokenizer.ttype == StreamTokenizer.TT_WORD) {
 
                     System.out.println("Word: " + tokenizer.sval);
 
-                } else if (tokenType == StreamTokenizer.TT_NUMBER) {
+                } else if (tokenizer.ttype == StreamTokenizer.TT_NUMBER) {
 
                     System.out.println("Number: " + tokenizer.nval);
-
-                } else {
-                    System.out.println("Other Token: "
-                            + (char) tokenType);
                 }
             }
 

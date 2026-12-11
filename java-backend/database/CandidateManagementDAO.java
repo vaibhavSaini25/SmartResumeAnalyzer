@@ -7,9 +7,55 @@ import java.sql.SQLException;
 
 public class CandidateManagementDAO {
 
-    public void updateCandidate(int id, String name, String email, String skills) {
+    // Validate candidate ID
+    private void validateId(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Candidate ID must be positive."
+            );
+        }
+    }
 
-        String sql = "UPDATE candidates SET name=?, email=?, skills=? WHERE id=?";
+    // Validate candidate details
+    private void validateCandidate(
+            String name,
+            String email,
+            String skills) {
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Candidate name cannot be empty."
+            );
+        }
+
+        if (email == null ||
+                !email.trim().matches(
+                        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+
+            throw new IllegalArgumentException(
+                    "Please enter a valid email address."
+            );
+        }
+
+        if (skills == null || skills.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Candidate skills cannot be empty."
+            );
+        }
+    }
+
+    // Update candidate
+    public void updateCandidate(
+            int id,
+            String name,
+            String email,
+            String skills) {
+
+        validateId(id);
+        validateCandidate(name, email, skills);
+
+        String sql =
+                "UPDATE candidates SET name=?, email=?, skills=? WHERE id=?";
 
         Connection connection = JDBCConnection.getConnection();
 
@@ -19,13 +65,14 @@ public class CandidateManagementDAO {
         }
 
         try (
-            connection;
-            PreparedStatement statement = connection.prepareStatement(sql)
+                connection;
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
         ) {
 
-            statement.setString(1, name);
-            statement.setString(2, email);
-            statement.setString(3, skills);
+            statement.setString(1, name.trim());
+            statement.setString(2, email.trim());
+            statement.setString(3, skills.trim());
             statement.setInt(4, id);
 
             int rows = statement.executeUpdate();
@@ -41,7 +88,10 @@ public class CandidateManagementDAO {
         }
     }
 
+    // Delete candidate
     public void deleteCandidate(int id) {
+
+        validateId(id);
 
         String sql = "DELETE FROM candidates WHERE id=?";
 
@@ -53,8 +103,9 @@ public class CandidateManagementDAO {
         }
 
         try (
-            connection;
-            PreparedStatement statement = connection.prepareStatement(sql)
+                connection;
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
         ) {
 
             statement.setInt(1, id);
@@ -72,7 +123,10 @@ public class CandidateManagementDAO {
         }
     }
 
+    // Search candidate
     public void searchCandidate(int id) {
+
+        validateId(id);
 
         String sql = "SELECT * FROM candidates WHERE id=?";
 
@@ -84,8 +138,9 @@ public class CandidateManagementDAO {
         }
 
         try (
-            connection;
-            PreparedStatement statement = connection.prepareStatement(sql)
+                connection;
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
         ) {
 
             statement.setInt(1, id);
@@ -93,10 +148,25 @@ public class CandidateManagementDAO {
             try (ResultSet result = statement.executeQuery()) {
 
                 if (result.next()) {
-                    System.out.println("Candidate ID: " + result.getInt("id"));
-                    System.out.println("Name: " + result.getString("name"));
-                    System.out.println("Email: " + result.getString("email"));
-                    System.out.println("Skills: " + result.getString("skills"));
+
+                    System.out.println("\n===== CANDIDATE DETAILS =====");
+
+                    System.out.println(
+                            "Candidate ID: " + result.getInt("id")
+                    );
+
+                    System.out.println(
+                            "Name: " + result.getString("name")
+                    );
+
+                    System.out.println(
+                            "Email: " + result.getString("email")
+                    );
+
+                    System.out.println(
+                            "Skills: " + result.getString("skills")
+                    );
+
                 } else {
                     System.out.println("Candidate not found.");
                 }
@@ -109,20 +179,12 @@ public class CandidateManagementDAO {
 
     public static void main(String[] args) {
 
-        CandidateManagementDAO manager = new CandidateManagementDAO();
-
-        manager.searchCandidate(101);
-
-        manager.updateCandidate(
-            101,
-            "Vaibhav",
-            "vaibhav@gmail.com",
-            "Java, Python, SQL, JDBC"
+        System.out.println(
+                "Candidate Management DAO is ready."
         );
 
-        manager.searchCandidate(101);
-
-        // Uncomment to delete a candidate:
-        // manager.deleteCandidate(101);
+        System.out.println(
+                "Available operations: Update, Delete and Search."
+        );
     }
 }

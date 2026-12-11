@@ -7,10 +7,20 @@ import java.sql.SQLException;
 
 public class JobSearchDAO {
 
+    // Search jobs by required skill
     public void searchJobsBySkill(String skill) {
 
+        if (skill == null || skill.trim().isEmpty()) {
+            System.out.println("Please enter a valid skill.");
+            return;
+        }
+
+        String searchSkill = skill.trim();
+
         String sql =
-            "SELECT * FROM jobs WHERE required_skills LIKE ?";
+                "SELECT * FROM jobs "
+                + "WHERE LOWER(required_skills) LIKE LOWER(?) "
+                + "ORDER BY id ASC";
 
         Connection connection = JDBCConnection.getConnection();
 
@@ -20,26 +30,39 @@ public class JobSearchDAO {
         }
 
         try (
-            connection;
-            PreparedStatement statement = connection.prepareStatement(sql)
+                connection;
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
         ) {
 
-            statement.setString(1, "%" + skill + "%");
+            statement.setString(1, "%" + searchSkill + "%");
 
             try (ResultSet result = statement.executeQuery()) {
 
                 boolean found = false;
 
+                System.out.println("\n===== JOB SEARCH RESULTS =====");
+
                 while (result.next()) {
 
                     found = true;
 
-                    System.out.println("\nJob ID: " + result.getInt("id"));
-                    System.out.println("Title: " + result.getString("job_title"));
-                    System.out.println("Required Skills: "
-                            + result.getString("required_skills"));
-                    System.out.println("Salary: "
-                            + result.getDouble("salary"));
+                    System.out.println(
+                            "\nJob ID: " + result.getInt("id")
+                    );
+
+                    System.out.println(
+                            "Title: " + result.getString("job_title")
+                    );
+
+                    System.out.println(
+                            "Required Skills: "
+                            + result.getString("required_skills")
+                    );
+
+                    System.out.println(
+                            "Salary: " + result.getDouble("salary")
+                    );
                 }
 
                 if (!found) {
@@ -48,14 +71,10 @@ public class JobSearchDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Search Error: " + e.getMessage());
+
+            System.out.println(
+                    "Search Error: " + e.getMessage()
+            );
         }
-    }
-
-    public static void main(String[] args) {
-
-        JobSearchDAO dao = new JobSearchDAO();
-
-        dao.searchJobsBySkill("Java");
     }
 }

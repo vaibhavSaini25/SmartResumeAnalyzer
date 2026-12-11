@@ -1,49 +1,81 @@
-
 import java.util.Scanner;
 
 public class Main {
 
+    private static String readNonEmptyInput(
+            Scanner scanner,
+            String message) {
+
+        String input;
+
+        do {
+            System.out.println(message);
+            input = scanner.nextLine().trim();
+
+            if (input.isEmpty()) {
+                System.out.println("Input cannot be empty. Try again.");
+            }
+
+        } while (input.isEmpty());
+
+        return input;
+    }
+
     public static void main(String[] args) {
 
-        Scanner sc = new Scanner(System.in);
+        try (Scanner sc = new Scanner(System.in)) {
 
-        System.out.println("SMART RESUME ANALYZER AND JOB MATCHER");
-        System.out.println("--------------------------------------");
+            System.out.println(
+                    "SMART RESUME ANALYZER AND JOB MATCHER"
+            );
 
-        // Get resume details
-        System.out.println("Enter your name:");
-        String name = sc.nextLine();
+            System.out.println("--------------------------------------");
 
-        System.out.println("Enter your email:");
-        String email = sc.nextLine();
+            // Get resume details
+            String name = readNonEmptyInput(
+                    sc, "Enter your name:"
+            );
 
-        System.out.println("Enter your skills (comma separated):");
-        String skills = sc.nextLine();
+            String email = readNonEmptyInput(
+                    sc, "Enter your email:"
+            );
 
-        // Create Resume object
-        Resume userResume = new Resume(name, email, skills);
+            String skills = readNonEmptyInput(
+                    sc, "Enter your skills (comma separated):"
+            );
 
-        // Get job details
-        System.out.println("\nEnter job title:");
-        String jobTitle = sc.nextLine();
+            // Create Resume object
+            Resume userResume = new Resume(name, email, skills);
 
-        System.out.println("Enter required job skills (comma separated):");
-        String requiredSkills = sc.nextLine();
+            // Get job details
+            String jobTitle = readNonEmptyInput(
+                    sc, "\nEnter job title:"
+            );
 
-        // Create Job object
-        Job developerJob = new Job(jobTitle, requiredSkills);
+            String requiredSkills = readNonEmptyInput(
+                    sc, "Enter required job skills (comma separated):"
+            );
 
-        // Display resume and job details
-        userResume.displayResume();
+            // Create Job object
+            Job developerJob = new Job(jobTitle, requiredSkills);
 
-        System.out.println();
+            // Display resume and job details
+            userResume.displayResume();
 
-        developerJob.displayJob();
+            System.out.println();
 
-        // Compare skills
-        SkillMatcher matcher = new SkillMatcher();
-        matcher.compareSkills(userResume, developerJob);
+            developerJob.displayJob();
 
-        sc.close();
+            // Compare skills
+            SkillMatcher matcher = new SkillMatcher();
+
+            matcher.compareSkills(userResume, developerJob);
+
+        } catch (IllegalArgumentException e) {
+
+            System.out.println(
+                    "Invalid Input: " + e.getMessage()
+            );
+        }
     }
 }

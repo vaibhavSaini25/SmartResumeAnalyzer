@@ -7,31 +7,27 @@ import java.sql.SQLException;
 public class JDBCConnection {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/smart_resume_analyzer";
+            System.getenv().getOrDefault(
+                    "DB_URL",
+                    "jdbc:mysql://localhost:3306/smart_resume_analyzer"
+            );
 
-    private static final String USER = "root";
+    private static final String USER =
+            System.getenv().getOrDefault("DB_USER", "root");
 
-    private static final String PASSWORD = "your_password";
+    private static final String PASSWORD =
+            System.getenv().getOrDefault("DB_PASSWORD", "");
 
     public static Connection getConnection() {
 
-        Connection connection = null;
-
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            return DriverManager.getConnection(URL, USER, PASSWORD);
 
-            connection = DriverManager.getConnection(
-                    URL, USER, PASSWORD
-            );
-
-            System.out.println("Database connected successfully.");
-
-        } catch (ClassNotFoundException | SQLException e) {
-            System.out.println("Database connection failed: "
+        } catch (SQLException e) {
+            System.err.println("Database connection failed: "
                     + e.getMessage());
+            return null;
         }
-
-        return connection;
     }
 
     public static void main(String[] args) {
@@ -39,11 +35,14 @@ public class JDBCConnection {
         try (Connection connection = getConnection()) {
 
             if (connection != null) {
-                System.out.println("Connection is active.");
+                System.out.println("Database connected successfully!");
+                System.out.println("Database: " + connection.getCatalog());
+            } else {
+                System.out.println("Could not connect to database.");
             }
 
         } catch (SQLException e) {
-            System.out.println("Error: " + e.getMessage());
+            System.err.println(e.getMessage());
         }
     }
 }

@@ -2,41 +2,45 @@ package database;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.Statement;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class DatabaseSetup {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/";
+            System.getenv().getOrDefault(
+                    "DB_SERVER_URL",
+                    "jdbc:mysql://localhost:3306/"
+            );
 
-    private static final String USER = "root";
+    private static final String USER =
+            System.getenv().getOrDefault("DB_USER", "root");
 
-    private static final String PASSWORD = "your_password";
+    private static final String PASSWORD =
+            System.getenv().getOrDefault("DB_PASSWORD", "");
 
     public static void main(String[] args) {
 
         String sql =
                 "CREATE DATABASE IF NOT EXISTS smart_resume_analyzer";
 
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-
-            try (
+        try (
                 Connection connection =
                         DriverManager.getConnection(URL, USER, PASSWORD);
+
                 Statement statement = connection.createStatement()
-            ) {
+        ) {
 
-                statement.executeUpdate(sql);
+            statement.executeUpdate(sql);
 
-                System.out.println(
-                        "Smart Resume Analyzer database created successfully."
-                );
-            }
+            System.out.println(
+                    "Smart Resume Analyzer database created successfully."
+            );
 
-        } catch (ClassNotFoundException | SQLException e) {
-            System.out.println("Database Setup Error: " + e.getMessage());
+        } catch (SQLException e) {
+
+            System.out.println("Database Setup Failed.");
+            System.out.println("Reason: " + e.getMessage());
         }
     }
 }

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Smart Resume Analyzer</title>
+
     <link rel="stylesheet" href="style.css">
 
     <style>
@@ -23,9 +24,18 @@
             margin-bottom: 30px;
         }
 
+        .admin-header h1 {
+            color: #ffffff !important;
+            margin-bottom: 5px;
+        }
+
+        .admin-header p {
+            color: #cbd5e1 !important;
+        }
+
         .admin-badge {
             background: #dbeafe;
-            color: #1d4ed8;
+            color: #1d4ed8 !important;
             padding: 8px 15px;
             border-radius: 20px;
             font-weight: bold;
@@ -39,25 +49,30 @@
         }
 
         .stat-card {
-            background: white;
+            background: #ffffff !important;
             padding: 25px;
             border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
         }
 
         .stat-card h3 {
-            color: #64748b;
-            font-size: 15px;
+            color: #475569 !important;
+            font-size: 18px;
         }
 
         .stat-card h2 {
-            color: #2563eb;
+            color: #2563eb !important;
             font-size: 32px;
             margin: 12px 0;
         }
 
+        .stat-description {
+            color: #64748b !important;
+            font-size: 15px;
+        }
+
         .admin-section {
-            background: white;
+            background: #ffffff !important;
             padding: 25px;
             border-radius: 12px;
             margin-bottom: 25px;
@@ -65,51 +80,60 @@
         }
 
         .admin-section h2 {
+            color: #1e293b !important;
+            font-size: 24px;
+            line-height: 1.4;
             margin-bottom: 20px;
+        }
+
+        .admin-section p {
+            color: #475569;
         }
 
         .admin-table {
             width: 100%;
             border-collapse: collapse;
+            background: #ffffff !important;
+            color: #334155 !important;
+        }
+
+        .admin-table thead,
+        .admin-table th {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
         }
 
         .admin-table th,
         .admin-table td {
             padding: 13px;
             text-align: left;
-            border-bottom: 1px solid #e5e7eb;
+            color: #334155 !important;
+            border-bottom: 1px solid #cbd5e1;
+            vertical-align: top;
+            line-height: 1.5;
         }
 
         .admin-table th {
-            background: #f1f5f9;
+            color: #1e293b !important;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
-        .admin-message {
-            padding: 12px;
-            border-radius: 7px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            margin-bottom: 15px;
+        .admin-table tbody tr {
+            background: #ffffff !important;
         }
 
-        .admin-button {
-            padding: 10px 16px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
+        .admin-table tbody tr:nth-child(even) {
+            background: #f8fafc !important;
         }
 
-        .admin-button:hover {
-            background: #1d4ed8;
+        .admin-table tbody tr:hover {
+            background: #eff6ff !important;
         }
 
-        .admin-button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
+        .admin-section > div[style*="overflow-x"] {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
         }
 
         .admin-actions {
@@ -118,17 +142,46 @@
             flex-wrap: wrap;
         }
 
+        .admin-button {
+            padding: 12px 18px;
+            background: #2563eb !important;
+            color: #ffffff !important;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 15px;
+        }
+
+        .admin-button:hover {
+            background: #1d4ed8 !important;
+        }
+
+        .admin-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .back-link {
-            color: #2563eb;
+            color: #2563eb !important;
             text-decoration: none;
         }
 
-        .stat-description {
-            color: #64748b;
-            font-size: 13px;
+        .admin-message {
+            padding: 12px;
+            border-radius: 7px;
+            background: #eff6ff !important;
+            color: #1d4ed8 !important;
+            margin-bottom: 15px;
         }
 
-        @media(max-width: 600px) {
+        #jobsMessage {
+            margin: 14px 0;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
             .admin-container {
                 padding: 12px;
             }
@@ -171,6 +224,7 @@
             Loading dashboard information...
         </div>
 
+        <!-- Statistics -->
         <section class="stats-grid">
 
             <div class="stat-card">
@@ -199,6 +253,7 @@
 
         </section>
 
+        <!-- Job Management -->
         <section class="admin-section">
 
             <h2>Job Management</h2>
@@ -237,11 +292,9 @@
                     </thead>
 
                     <tbody id="jobsTable">
-
                         <tr>
                             <td colspan="4">Loading jobs...</td>
                         </tr>
-
                     </tbody>
 
                 </table>
@@ -250,6 +303,7 @@
 
         </section>
 
+        <!-- Platform Management -->
         <section class="admin-section">
 
             <h2>Platform Management</h2>
@@ -540,6 +594,7 @@
             .addEventListener("click", logout);
 
         initializeDashboard();
+
     </script>
 
 </body>

@@ -6,49 +6,48 @@ public class ResumePatternValidationDemo {
     public static void main(String[] args) {
 
         String email = "vaibhav@example.com";
-        String phone = "9876543210";
+        String phone = "+919876543210";
         String candidateName = "Vaibhav Kumar";
 
         // Email Validation
         String emailRegex =
-            "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
+                "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
 
-        Pattern emailPattern = Pattern.compile(emailRegex);
-        Matcher emailMatcher = emailPattern.matcher(email);
+        boolean validEmail = Pattern.compile(emailRegex)
+                .matcher(email.trim())
+                .matches();
 
-        System.out.println(
-            "Valid Email: " + emailMatcher.matches()
-        );
+        System.out.println("Valid Email: " + validEmail);
 
         // Phone Validation
-        String phoneRegex = "^[0-9]{10}$";
+        String phoneRegex = "^\\+?[0-9]{10,15}$";
 
-        Pattern phonePattern = Pattern.compile(phoneRegex);
-        Matcher phoneMatcher = phonePattern.matcher(phone);
+        boolean validPhone = Pattern.compile(phoneRegex)
+                .matcher(phone.replaceAll("[\\s-]", ""))
+                .matches();
 
-        System.out.println(
-            "Valid Phone: " + phoneMatcher.matches()
-        );
+        System.out.println("Valid Phone: " + validPhone);
 
         // Name Validation
-        String nameRegex = "^[A-Za-z ]+$";
+        String nameRegex =
+                "^[A-Za-z]+(?:[ '-][A-Za-z]+)*$";
 
-        Pattern namePattern = Pattern.compile(nameRegex);
-        Matcher nameMatcher = namePattern.matcher(candidateName);
+        boolean validName = Pattern.compile(nameRegex)
+                .matcher(candidateName.trim())
+                .matches();
 
-        System.out.println(
-            "Valid Name: " + nameMatcher.matches()
-        );
+        System.out.println("Valid Name: " + validName);
 
         // Extract Skills
         String resumeText =
-            "Skills: Java, Python, SQL, React";
+                "Skills: Java, Python, SQL, React, JavaScript";
 
-        Pattern skillPattern =
-            Pattern.compile("Java|Python|SQL|React");
+        Pattern skillPattern = Pattern.compile(
+                "\\b(JavaScript|Java|Python|SQL|React)\\b",
+                Pattern.CASE_INSENSITIVE
+        );
 
-        Matcher skillMatcher =
-            skillPattern.matcher(resumeText);
+        Matcher skillMatcher = skillPattern.matcher(resumeText);
 
         System.out.println("\nExtracted Skills:");
 

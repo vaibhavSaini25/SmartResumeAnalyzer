@@ -12,7 +12,7 @@ public class ThreadCommunicationDemo {
 
             System.out.println("Resume uploaded successfully.");
 
-            notify();
+            notifyAll();
         }
 
         public synchronized void processResume() {
@@ -38,11 +38,13 @@ public class ThreadCommunicationDemo {
 
         ResumeQueue queue = new ResumeQueue();
 
-        Thread processor = new Thread(() -> {
-            queue.processResume();
-        });
+        Thread processor = new Thread(
+                queue::processResume,
+                "Resume-Processor"
+        );
 
         Thread uploader = new Thread(() -> {
+
             try {
                 Thread.sleep(1000);
             } catch (InterruptedException e) {
@@ -51,9 +53,21 @@ public class ThreadCommunicationDemo {
             }
 
             queue.uploadResume();
-        });
+
+        }, "Resume-Uploader");
 
         processor.start();
         uploader.start();
+
+        try {
+            processor.join();
+            uploader.join();
+
+            System.out.println("All threads completed.");
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Main thread interrupted.");
+        }
     }
 }
